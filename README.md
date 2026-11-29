@@ -1,5 +1,7 @@
 # Aegis Detection Consumer (Java)
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Fhionnghaile/aegis-detector/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Fhionnghaile/aegis-detector)
+
 <!-- at-a-glance -->
 > **A streaming detection consumer that turns a firehose of events into scored alerts.**  
 > **Result:** 3 JUnit tests (RuleEngineTest) pass under `mvn test`, plus a dependency-free harness; table-driven detection logic.  
