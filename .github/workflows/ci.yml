@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Egress monitor (start)
+        run: bash .github/egress/egress.sh start
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with: { distribution: temurin, java-version: '21', cache: maven }
       # dependency-free engine check (no network):
@@ -16,3 +18,6 @@ jobs:
           java -cp build aegis.detect.Harness
       # full suite + consumer build:
       - run: mvn -B test
+      - name: Egress monitor (report)
+        if: always()
+        run: bash .github/egress/egress.sh stop
