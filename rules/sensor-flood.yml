@@ -1,0 +1,10 @@
+id: sensor-flood
+title: Sensor event flood
+severity: high
+when:
+  all:
+    - { field: type, eq: process_start }
+threshold:
+  count: 50
+  within: 10s
+  group_by: [ "source" ]

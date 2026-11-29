@@ -4,7 +4,7 @@
 
 <!-- at-a-glance -->
 > **A streaming detection consumer that turns a firehose of events into scored alerts.**  
-> **Result:** 3 JUnit tests (RuleEngineTest) pass under `mvn test`, plus a dependency-free harness; table-driven detection logic.  
+> **Result:** 3 JUnit tests (RuleEngineTest) pass under `mvn test`, plus a dependency-free harness (19 checks, including the shipped rule files); table-driven detection logic.  
 > **Reproduce:** `mvn test`  
 > ![CI](https://github.com/fhionnghaile/aegis-detector/actions/workflows/ci.yml/badge.svg) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Fhionnghaile/aegis-detector/badge)](https://scorecard.dev/viewer/?uri=github.com/Fhionnghaile/aegis-detector)
 >
@@ -48,8 +48,14 @@ Per `group_key`: keep timestamps within `within`; on each match drop expired, ap
 re-fire); a `sweep()` evicts empty/expired windows so memory stays bounded.
 
 ## Run with the gateway
-`events.raw` is produced by **01 Gateway (Go)**. `docker compose up` in the Aegis root wires
-gateway → Redpanda → this consumer → `detections` (dashboarded by 03).
+`events.raw` is produced by **01 Gateway (Go)**. The whole loop (gateway → Redpanda → this consumer →
+`detections` → responder → gateway block) runs from the gateway repository: `bash e2e/run.sh`, which
+builds this repository with its `Dockerfile` and measures time to detect and time to contain.
+(Corrected 29 Nov 2026: an earlier version of this section pointed to a compose file in an "Aegis
+root" that did not exist.)
+
+`rules/sensor-flood.yml` (50 events from one source within 10 s, high) is the rule the gateway's
+responder blocks on by default; the harness checks that it fires at the 50th event, keyed by source.
 
 ## License
 MIT.

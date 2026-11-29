@@ -56,6 +56,21 @@ public class Harness {
         ok(oe.evaluate(Json.parse("{\"type\":\"z\",\"msg\":\"deny access root\"}")).size()==1, "regex operator");
         ok(oe.evaluate(Json.parse("{\"type\":\"z\",\"msg\":\"allow\"}")).isEmpty(), "no match");
 
+        // shipped rule files: every file in rules/ loads, and sensor-flood (the rule the responder's
+        // default policy contains) fires for one source at its 50th event, keyed by that source only
+        try {
+            var shipped = RuleLoader.fromDir(java.nio.file.Path.of("rules"));
+            ok(shipped.size()==4, "4 shipped rules load");
+            var fe = new RuleEngine(shipped, clk);
+            Object flood = Json.parse("{\"source\":\"edr-9\",\"type\":\"process_start\"}");
+            int firedAt = -1; String key = null;
+            for (int k=1; k<=60 && firedAt<0; k++) {
+                for (var x : fe.evaluate(flood)) if (x.ruleId().equals("sensor-flood")) { firedAt=k; key=x.groupKey(); ok(x.severity().equals("high"), "sensor-flood is high (responder acts on high+)"); }
+            }
+            ok(firedAt==50 && "edr-9".equals(key), "sensor-flood fires at event 50 keyed by source");
+            ok(fe.evaluate(Json.parse("{\"source\":\"edr-1\",\"type\":\"process_start\"}")).isEmpty(), "other source unaffected");
+        } catch (Exception x) { ok(false, "shipped rules: " + x); }
+
         // sweep bounds memory
         eng.sweep();
 
