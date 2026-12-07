@@ -1,6 +1,6 @@
 # The detector as a container: consumes events.raw, publishes detections (see DetectorApp).
 # Build:  docker build -t aegis-detector .     Run: set AEGIS_KAFKA_BROKERS (default localhost:9092).
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /src
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline
